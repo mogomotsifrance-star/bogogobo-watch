@@ -174,7 +174,7 @@ const installHint = () => standalone() ? "" : `<div class="card install"><h3>�
 const empty = m => `<div class="empty">${esc(m)}</div>`;
 
 /* ============ state ============ */
-const S = { user: null, profile: null, roles: [], branding: null, tab: null, nb: null, hid: null, household: null, loadingTab: false };
+const S = { user: null, profile: null, roles: [], branding: null, tab: null, nb: null, hid: null, household: null, loadingTab: false, vres: "" };
 const isStaff = () => S.roles.includes("guard") || S.roles.includes("admin");
 const mode = () => S.roles.includes("admin") ? "admin" : S.roles.includes("guard") ? "guard" : "resident";
 
@@ -240,7 +240,7 @@ function subscribe() {
     try {
       const fresh = must(await sb.from("notifications").select("title,type,created_at").eq("channel", "in_app").eq("user_id", S.user.id).order("created_at", { ascending: false }).limit(3));
       const newer = fresh.filter(x => x.created_at > lastN); if (newer.length) { lastN = newer[0].created_at; toast("🔔 " + newer[0].title, newer[0].type.startsWith("emergency") ? "err" : ""); }
-      if (!typing()) draw(true); else if (isStaff()) await alarmBanner();
+      if (!typing() && !(S.vres && S.tab === "gate")) draw(true); else if (isStaff()) await alarmBanner();
     } catch (e) {}
   }, 5000);
 }
@@ -400,7 +400,7 @@ TAB.guard.gate = async () => {
   return `<main><div class="grid"><div class="stat"><b>${exp.length}</b><span>Expected today</span></div><div class="stat"><b>${inside.length}</b><span>Inside now</span></div><div class="stat"><b>${pend.length}</b><span>Pending walk-ins</span></div></div>
   <div class="two"><div>
     <div class="card"><h3>Verify invitation (QR / PIN)</h3><form data-form="validate"><label>Scan or type code</label><input name="code" placeholder="6-digit PIN or QR token" required autocomplete="off">
-      <div class="row"><button class="btn" style="flex:1;margin-top:10px">Validate</button><button type="button" class="btn ghost" style="margin-top:10px" data-act="scan">📷 Scan QR</button></div></form><div id="vresult"></div></div>
+      <div class="row"><button class="btn" style="flex:1;margin-top:10px">Validate</button><button type="button" class="btn ghost" style="margin-top:10px" data-act="scan">📷 Scan QR</button></div></form><div id="vresult">${S.vres || ""}</div></div>
     <div class="card"><h3>Register walk-in visitor</h3><form data-form="walkin_req">
       <label>Destination plot</label><input name="plot" required placeholder="e.g. 12"><label>Visitor name</label><input name="name" required>
       <div class="two"><div><label>Phone</label><input name="phone" type="tel"></div><div><label>Vehicle</label><input name="vehicle"></div></div><label>Purpose</label><input name="purpose" required>
@@ -459,8 +459,8 @@ function stopScan() { if (scanTimer) clearInterval(scanTimer); scanTimer = null;
 /* ============ actions ============ */
 const A = {
   authtab: el => drawAuth(el.dataset.t),
-  logout: async () => { siren(false); await sb.auth.signOut(); },
-  tab: el => { S.tab = el.dataset.t; draw(); },
+  logout: async () => { S.vres = ""; siren(false); await sb.auth.signOut(); },
+  tab: el => { S.tab = el.dataset.t; S.vres = ""; draw(); },
   sos: () => { unlockAudio(); modal(`<h3>🚨 Send emergency alert?</h3><form data-form="sos"><label>What is happening?</label><select name="cat">${["break_in","suspicious_person","suspicious_vehicle","theft","medical","fire","violence","other"].map(c => `<option value="${c}">${label(c)}</option>`).join("")}</select>
     <label>Details (optional)</label><textarea name="msg" maxlength="500"></textarea>
     <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--text)"><input type="checkbox" name="gps" checked style="width:auto;min-height:0;margin-top:3px"> Share my GPS location with security for this emergency only</label>
@@ -491,8 +491,8 @@ const A = {
   denywalk: async el => { const r = prompt("Reason for denying entry"); if (!r) return; await rpc("deny_walkin", { p_log: el.dataset.id, p_reason: r }); toast("Entry denied", "ok"); draw(); },
   admitinv: async el => {
     if (!document.getElementById("idok").checked) return toast("Confirm you have checked the visitor's identity.", "err");
-    await rpc("confirm_entry", { p_invitation: el.dataset.id, p_identity_verified: true, p_client_request_id: crypto.randomUUID() }); toast("Entry recorded — resident notified", "ok"); draw(); },
-  denyinv: async el => { const r = prompt("Reason for denying entry"); if (!r) return; await rpc("deny_entry", { p_invitation: el.dataset.id, p_household: null, p_visitor_name: null, p_phone: null, p_vehicle: null, p_reason: r }); toast("Denial recorded", "ok"); draw(); },
+    await rpc("confirm_entry", { p_invitation: el.dataset.id, p_identity_verified: true, p_client_request_id: crypto.randomUUID() }); S.vres = ""; toast("Entry recorded — resident notified", "ok"); draw(); },
+  denyinv: async el => { const r = prompt("Reason for denying entry"); if (!r) return; await rpc("deny_entry", { p_invitation: el.dataset.id, p_household: null, p_visitor_name: null, p_phone: null, p_vehicle: null, p_reason: r }); S.vres = ""; toast("Denial recorded", "ok"); draw(); },
   scan: async () => {
     if (!("BarcodeDetector" in window)) return toast("Camera QR scanning isn't supported in this browser. Type the PIN or paste the code.", "err");
     try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { return toast("Camera permission denied", "err"); }
@@ -549,14 +549,15 @@ const forms = {
   },
   validate: async fd => {
     const rows = await rpc("validate_invitation", { p_code: fd.get("code") }); const v = rows[0]; const box = document.getElementById("vresult");
-    if (v.result === "not_found") { box.innerHTML = `<div class="card" style="border-color:var(--red);margin-top:10px"><h3>❌ Code not recognised</h3></div>`; return; }
+    if (v.result === "not_found") { S.vres = `<div class="card" style="border-color:var(--red);margin-top:10px"><h3>❌ Code not recognised</h3></div>`; box.innerHTML = S.vres; return; }
     const ok = v.result === "valid";
-    box.innerHTML = `<div class="card" style="margin-top:10px;border-color:${ok ? "var(--green)" : "var(--red)"}"><div class="row sb"><h3>${ok ? "✅ Valid invitation" : "❌ " + label(v.result)}</h3>${pill(v.result)}</div>
+    S.vres = `<div class="card" style="margin-top:10px;border-color:${ok ? "var(--green)" : "var(--red)"}"><div class="row sb"><h3>${ok ? "✅ Valid invitation" : "❌ " + label(v.result)}</h3>${pill(v.result)}</div>
       <p><b>${esc(v.visitor_name)}</b> ${esc(v.visitor_phone || "")} ${esc(v.vehicle_registration || "")}</p><p>Visiting <b>${esc(v.host_name)}</b>, Plot ${esc(v.property_number)} · ${esc(v.purpose)}</p>
       <p>Expected ${esc(v.expected_date)} ${esc(v.expected_arrival.slice(0, 5))} · expires ${fmt(v.expires_at)}</p>
       ${ok ? `<label style="display:flex;gap:8px;color:var(--text);font-weight:400"><input id="idok" type="checkbox" style="width:auto;min-height:0"> I have verified the visitor's identity</label>
         <div class="row"><button class="btn green" data-act="admitinv" data-id="${v.inv_id}">Confirm entry</button><button class="btn red" data-act="denyinv" data-id="${v.inv_id}">Deny</button></div>`
         : `<button class="btn red sm" data-act="denyinv" data-id="${v.inv_id}">Record denied entry</button>`}</div>`;
+    box.innerHTML = S.vres;
   },
   walkin_req: async fd => {
     const hs = must(await sb.from("households").select("id, property_number").eq("status", "active").ilike("property_number", fd.get("plot").trim()));
