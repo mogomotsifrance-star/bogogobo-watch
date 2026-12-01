@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B2545" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Bogogobo" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Bogogobo%20Neighbourhood%20Watch%22%2C%20%22short_name%22%3A%20%22Bogogobo%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230B2545%22%2C%20%22theme_color%22%3A%20%22%230B2545%22%2C%20%22orientation%22%3A%20%22portrait%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520192%2520192%2522%253E%253Crect%2520width%253D%2522192%2522%2520height%253D%2522192%2522%2520rx%253D%252240%2522%2520fill%253D%2522%25230B2545%2522/%253E%253Ctext%2520x%253D%252296%2522%2520y%253D%2522128%2522%2520font-size%253D%2522104%2522%2520text-anchor%253D%2522middle%2522%253E%25F0%259F%259B%25A1%25EF%25B8%258F%253C/text%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%22%7D%5D%7D" />
+<title>Bogogobo Neighbourhood Watch</title>
+<style>
+:root{--navy:#0B2545;--navy2:#13315c;--bg:#eef1f5;--card:#fff;--line:#dde3ea;--text:#16202c;--muted:#68778a;--green:#1a9b55;--red:#d92d2d;--amber:#e0982a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer}.hidden{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--navy),var(--navy2));padding:20px}
+.auth-card{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.auth-card h1{font-size:20px;margin:0 0 2px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.top{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2{margin:0;font-size:16px}.top small{opacity:.75;display:block;font-size:12px}
+.link{background:none;border:none;color:#c9d6e6;text-decoration:underline;font-size:13px;padding:8px}
+.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;min-width:84px;border:none;background:none;padding:12px 8px;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--navy);border-color:var(--navy);font-weight:600}
+.tabs .ic{margin-right:6px}
+main{padding:14px;max-width:980px;width:100%;margin:0 auto;flex:1}
+.narrow{max-width:520px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}.card p{margin:4px 0;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:12px;min-height:46px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.btn{border:none;border-radius:12px;padding:12px 16px;min-height:46px;font-weight:600;color:#fff;background:var(--navy)}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.amber{background:var(--amber)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;min-height:38px}.btn.full{width:100%;margin-top:10px}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.sb{justify-content:space-between}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#e8edf3;color:#34475c}
+.pill.g{background:#e3f5ea;color:#17803f}.pill.r{background:#fdeaea;color:#b01f1f}.pill.a{background:#fdf1dc;color:#a8690a}
+.big{width:100%;padding:16px;font-size:16px;border-radius:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f5f7fa;color:var(--muted);font-size:11px;text-transform:uppercase}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:10px;z-index:50;max-width:92%;font-size:14px}
+.toast.err{background:var(--red)}.toast.ok{background:var(--green)}
+.banner{position:sticky;top:0;z-index:30;padding:10px 14px;font-size:13px;font-weight:600;text-align:center}.banner.off{background:var(--amber);color:#fff}.banner.alarm{background:var(--red);color:#fff;animation:p 1s infinite}
+@keyframes p{50%{opacity:.7}}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal .card{max-width:420px;width:100%;margin:0;max-height:92vh;overflow:auto}
+.center{text-align:center}.pin{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:6px}
+.muted{color:var(--muted);font-size:12px}.sep{height:8px}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:13px}
+/* circular panic button */
+.panic-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0 14px}
+.panic-btn{width:200px;height:200px;border-radius:50%;border:none;color:#fff;font-size:30px;font-weight:800;letter-spacing:1px;line-height:1.1;background:radial-gradient(circle at 35% 30%,#ff5b5b,var(--red) 70%);box-shadow:0 12px 34px rgba(217,45,45,.5),inset 0 -8px 14px rgba(0,0,0,.18);animation:ring 2.4s infinite}
+.panic-btn small{display:block;font-size:13px;font-weight:600;opacity:.9;letter-spacing:.3px;margin-top:6px}
+.panic-btn:active{transform:scale(.96)}.panic-btn:disabled{animation:none;background:#9aa7b6;box-shadow:none}
+.panic-hint{color:var(--muted);font-size:13px;margin-top:16px;text-align:center;max-width:300px}
+@keyframes ring{0%{box-shadow:0 12px 34px rgba(217,45,45,.5),0 0 0 0 rgba(217,45,45,.45),inset 0 -8px 14px rgba(0,0,0,.18)}70%{box-shadow:0 12px 34px rgba(217,45,45,.5),0 0 0 26px rgba(217,45,45,0),inset 0 -8px 14px rgba(0,0,0,.18)}100%{box-shadow:0 12px 34px rgba(217,45,45,.5),0 0 0 0 rgba(217,45,45,0),inset 0 -8px 14px rgba(0,0,0,.18)}}
+.fab-sos{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:19;border:none;border-radius:99px;padding:14px 20px;font-weight:800;color:#fff;background:var(--red);box-shadow:0 6px 18px rgba(217,45,45,.5)}
+.install{background:#eaf1fb;border-color:#c5d8f2}
+@media(max-width:760px){
+ .tabs{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:20;border-top:1px solid var(--line);border-bottom:none;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:8px 4px 6px;min-width:66px;border-bottom:none;border-top:3px solid transparent}
+ .tabs button.on{border-top-color:var(--navy)}
+ .tabs .ic{font-size:21px;margin:0;line-height:1.1}
+ main{padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+ .modal{align-items:flex-end;padding:0}
+ .modal .card{max-width:none;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh}
+ .auth{align-items:flex-start;padding:10px}.auth-card{margin-top:3vh;padding:20px}
+ .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:15px}
+ .grid{grid-template-columns:1fr 1fr}
+ .row .btn.sm{flex:1}
+ table{font-size:12px}th,td{padding:8px 6px}
+}
+@media(min-width:761px){.fab-sos{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ config (anon key is public by design; Row Level Security protects the data) ============ */
+const SUPABASE_URL = "https://cumkfnrpgoodhpreewax.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1bWtmbnJwZ29vZGhwcmVld2F4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzM3MzQsImV4cCI6MjExMTcwOTczNH0.UyGUiJUdb9VyFqBDC_s2HC5yaCaRuMRg4PulP1bY5do";
+const SLUG = "bogogobo";
+const TZ = "Africa/Gaborone";
+
+/* ============ tiny Supabase client (no external libraries needed) ============ */
+const store = (() => { try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; } catch (e) { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: k => { delete m[k]; } }; } })();
+const SKEY = "bogogobo.session"; let session = null; try { session = JSON.parse(store.getItem(SKEY) || "null"); } catch (e) {}
+const authListeners = [];
+const setSession = s => { session = s; s ? store.setItem(SKEY, JSON.stringify(s)) : store.removeItem(SKEY); };
+const normSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: j.user });
+async function http(url, { method = "GET", body, headers = {} } = {}) {
+  let r; try { r = await fetch(SUPABASE_URL + url, { method, body, headers: { apikey: SUPABASE_KEY, ...headers } }); }
+  catch (e) { return { data: null, error: { message: "Cannot reach the server (" + (e && e.message || e) + "). Open this page in Chrome or Safari, not inside a preview window, and check your internet." } }; }
+  const text = await r.text(); let j = null; try { j = text ? JSON.parse(text) : null; } catch (e) { j = text; }
+  if (!r.ok) return { data: null, error: { message: (j && (j.msg || j.error_description || j.message || j.error)) || ("HTTP " + r.status), code: j && j.code } };
+  return { data: j, error: null };
+}
+const jsonH = { "Content-Type": "application/json" };
+async function accessToken() {
+  if (!session) return null;
+  if (session.expires_at * 1000 - Date.now() < 60000) {
+    const r = await http("/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: jsonH, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (r.error) { setSession(null); return null; } setSession(normSession(r.data));
+  }
+  return session.access_token;
+}
+class Q {
+  constructor(path, method = "GET") { this.path = path; this.method = method; this.p = new URLSearchParams(); this.body = null; this.prefer = null; this.mode = "list"; }
+  select(c = "*") { this.p.set("select", c); return this; }
+  eq(c, v) { this.p.append(c, "eq." + v); return this; } neq(c, v) { this.p.append(c, "neq." + v); return this; }
+  ilike(c, v) { this.p.append(c, "ilike." + v); return this; }
+  in(c, a) { this.p.append(c, "in.(" + a.map(x => '"' + String(x).replace(/"/g, '\\"') + '"').join(",") + ")"); return this; }
+  order(c, o = {}) { const cur = this.p.get("order"); this.p.set("order", (cur ? cur + "," : "") + c + (o.ascending === false ? ".desc" : ".asc")); return this; }
+  limit(n) { this.p.set("limit", n); return this; }
+  single() { this.mode = "single"; return this; } maybeSingle() { this.mode = "maybe"; return this; }
+  async run() {
+    const tok = await accessToken(); const h = { Authorization: "Bearer " + (tok || SUPABASE_KEY) };
+    if (this.body !== null) h["Content-Type"] = "application/json";
+    if (this.prefer) h.Prefer = this.prefer; if (this.mode === "single") h.Accept = "application/vnd.pgrst.object+json";
+    const qs = this.p.toString(); const r = await http(this.path + (qs ? "?" + qs : ""), { method: this.method, body: this.body !== null ? JSON.stringify(this.body) : undefined, headers: h });
+    if (r.error) return r; if (this.mode === "maybe") return { data: Array.isArray(r.data) ? (r.data[0] || null) : r.data, error: null }; return r;
+  }
+  then(a, b) { return this.run().then(a, b); }
+}
+const sb = {
+  from: t => ({
+    select: c => new Q("/rest/v1/" + t).select(c),
+    insert: row => { const q = new Q("/rest/v1/" + t, "POST"); q.body = row; q.prefer = "return=minimal"; return q; },
+    update: vals => { const q = new Q("/rest/v1/" + t, "PATCH"); q.body = vals; q.prefer = "return=minimal"; return q; },
+  }),
+  rpc: (fn, args = {}) => { const q = new Q("/rest/v1/rpc/" + fn, "POST"); q.body = args; return q; },
+  storage: { from: bucket => ({ upload: async (path, file, opts = {}) => { const tok = await accessToken();
+    return http("/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"), { method: "POST", body: file, headers: { Authorization: "Bearer " + tok, "Content-Type": opts.contentType || file.type || "application/octet-stream", "x-upsert": "false" } }); } }) },
+  auth: {
+    getSession: async () => { await accessToken(); return { data: { session } }; },
+    signInWithPassword: async ({ email, password }) => { const r = await http("/auth/v1/token?grant_type=password", { method: "POST", headers: jsonH, body: JSON.stringify({ email, password }) });
+      if (r.error) return r; setSession(normSession(r.data)); return { data: { user: r.data.user, session }, error: null }; },
+    signOut: async () => { const t = session && session.access_token; if (t) await http("/auth/v1/logout", { method: "POST", headers: { Authorization: "Bearer " + t } }); setSession(null); authListeners.forEach(f => f("SIGNED_OUT")); return { error: null }; },
+    onAuthStateChange: cb => { authListeners.push(cb); },
+  },
+};
+/* QR image: loaded on demand; if unavailable (offline / blocked) the PIN still works */
+let qrLoad;
+function loadQR() { return qrLoad || (qrLoad = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"; s.onload = res; s.onerror = rej; setTimeout(rej, 6000); document.head.appendChild(s); })); }
+async function qrImg(text) { try { await loadQR(); const u = await QRCode.toDataURL(text, { width: 240, margin: 1 }); return `<img src="${u}" width="240" height="240" alt="QR code">`; } catch (e) { qrLoad = null; return `<p class="muted">QR image could not load (no internet access to the QR library). Use the PIN below.</p>`; } }
+
+/* ============ helpers ============ */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = t => t ? new Date(t).toLocaleString("en-GB", { timeZone: TZ, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const label = s => String(s || "").replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+const pillClass = s => ({ active:"g", used:"g", entered:"a", exited:"g", approved:"g", resolved:"g", published:"g", delivered:"g",
+  pending:"a", pending_approval:"a", acknowledged:"a", dispatched:"a", responding:"a", scheduled:"a",
+  new:"r", escalated:"r", reported:"r", denied:"r", revoked:"r", expired:"r", suspended:"r", rejected:"r", deactivated:"r" }[s] || "");
+const pill = s => `<span class="pill ${pillClass(s)}">${esc(label(s))}</span>`;
+let toastT; function toast(msg, kind = "") { let t = document.getElementById("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.className = "toast " + kind; t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 4200); }
+function must({ data, error }) { if (error) throw new Error(error.message || String(error)); return data; }
+const rpc = (fn, args = {}) => sb.rpc(fn, args).then(must);
+function normPhone(p) { let d = String(p || "").replace(/[^0-9+]/g, ""); const digits = d.replace(/\D/g, "");
+  if (d.startsWith("+")) d = "+" + digits; else if (d.startsWith("00")) d = "+" + digits.slice(2); else if (digits.startsWith("267") && digits.length >= 10) d = "+" + digits;
+  else if (digits.length >= 7 && digits.length <= 8) d = "+267" + digits; else d = "+" + digits;
+  return /^\+[0-9]{8,15}$/.test(d) ? d : null; }
+const authId = p => { const n = normPhone(p); if (!n) throw new Error("Enter a valid cellphone number, e.g. 71234567 or +26771234567"); return n.replace(/\D/g, "") + "@phone.bogogobo.test"; };
+const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const installHint = () => standalone() ? "" : `<div class="card install"><h3>📲 Add to your home screen</h3><p><b>iPhone (Safari):</b> tap Share → “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮ → “Install app” / “Add to Home screen”.</p></div>`;
+const empty = m => `<div class="empty">${esc(m)}</div>`;
+
+/* ============ state ============ */
+const S = { user: null, profile: null, roles: [], branding: null, tab: null, nb: null, hid: null, household: null, loadingTab: false };
+const isStaff = () => S.roles.includes("guard") || S.roles.includes("admin");
+const mode = () => S.roles.includes("admin") ? "admin" : S.roles.includes("guard") ? "guard" : "resident";
+
+/* ============ audio (guard siren) ============ */
+let actx, sirenT;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
+function beep() { if (!actx) return; const n = actx.currentTime; [880, 660].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, n + i * .35); g.gain.exponentialRampToValueAtTime(.25, n + i * .35 + .03); g.gain.exponentialRampToValueAtTime(.0001, n + i * .35 + .32);
+  o.connect(g).connect(actx.destination); o.start(n + i * .35); o.stop(n + i * .35 + .34); }); }
+function siren(on) { if (on && !sirenT) { beep(); sirenT = setInterval(beep, 2500); } if (!on && sirenT) { clearInterval(sirenT); sirenT = null; } }
+
+/* ============ boot / auth ============ */
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  S.branding = (await sb.rpc("get_branding", { p_slug: SLUG })).data?.[0] || { name: "Bogogobo Neighbourhood Watch", emergency_phone_numbers: [] };
+  if (data.session) await enter(data.session.user).catch(() => drawAuth()); else drawAuth();
+  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { S.user = null; drawAuth(); } });
+  window.addEventListener("online", () => draw()); window.addEventListener("offline", () => draw());
+}
+async function enter(user) {
+  S.user = user;
+  const p = must(await sb.from("users").select("*").eq("id", user.id).maybeSingle());
+  if (!p) { await sb.auth.signOut(); return toast("No profile found for this account.", "err"); }
+  S.profile = p; S.nb = p.neighbourhood_id;
+  S.roles = (must(await sb.from("user_roles").select("role").eq("user_id", user.id))).map(r => r.role);
+  S.household = null; S.hid = null;
+  if (S.roles.includes("resident") && p.status === "active") {
+    const hm = must(await sb.from("household_members").select("household_id, households(*)").eq("user_id", user.id).eq("is_active", true).limit(1));
+    if (hm[0]) { S.hid = hm[0].household_id; S.household = hm[0].households; }
+  }
+  S.tab = { resident: "home", guard: "gate", admin: "overview" }[mode()];
+  subscribe(); draw();
+}
+function drawAuth(tab = "login") {
+  unsubscribe(); siren(false);
+  const b = S.branding;
+  document.getElementById("app").innerHTML = `<div class="auth"><div class="auth-card">
+    <h1>🛡️ ${esc(b.name)}</h1><p class="sub">Secure access for residents, guards and administrators</p>
+    <div class="row" style="margin-bottom:6px"><button class="btn sm ${tab === "login" ? "" : "ghost"}" data-act="authtab" data-t="login">Sign in</button>
+    <button class="btn sm ${tab === "register" ? "" : "ghost"}" data-act="authtab" data-t="register">Register household</button></div>
+    ${tab === "login" ? `<form data-form="login"><label>Cellphone number</label><input name="phone" type="tel" inputmode="tel" placeholder="e.g. 71234567" required autocomplete="username">
+      <label>Password</label><input name="password" type="password" required autocomplete="current-password">
+      <button class="btn full">Sign in</button></form>
+      <p class="sub" style="margin-top:12px">Forgot your password? Ask the neighbourhood administrator to reset it.</p>`
+    : `<form data-form="register"><label>Full name</label><input name="full_name" required minlength="2">
+      <div class="two"><div><label>Cellphone number (your login)</label><input name="mobile" type="tel" inputmode="tel" required placeholder="71234567"></div><div><label>Property / plot no.</label><input name="property" required></div></div>
+      <label>Ownership</label><select name="ownership"><option value="owner">Owner</option><option value="tenant">Tenant</option><option value="other">Other</option></select>
+      <div class="two"><div><label>Emergency contact name</label><input name="ec_name" required></div><div><label>Emergency contact phone</label><input name="ec_phone" type="tel" required></div></div>
+      <label>Password (min 8)</label><input name="password" type="password" minlength="8" required autocomplete="new-password">
+      <button class="btn full">Create account</button>
+      <p class="sub" style="margin-top:10px">New households stay <b>pending</b> until an administrator approves them.</p></form>`}
+  </div></div>`;
+}
+
+/* ============ live updates (polling every 5 s) ============ */
+let pollT, lastN = new Date().toISOString();
+function unsubscribe() { if (pollT) clearInterval(pollT); pollT = null; }
+function typing() { const a = document.activeElement; return !!(document.querySelector(".modal") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
+function subscribe() {
+  unsubscribe(); lastN = new Date().toISOString();
+  pollT = setInterval(async () => {
+    if (!S.user || S.loadingTab) return;
+    try {
+      const fresh = must(await sb.from("notifications").select("title,type,created_at").eq("channel", "in_app").eq("user_id", S.user.id).order("created_at", { ascending: false }).limit(3));
+      const newer = fresh.filter(x => x.created_at > lastN); if (newer.length) { lastN = newer[0].created_at; toast("🔔 " + newer[0].title, newer[0].type.startsWith("emergency") ? "err" : ""); }
+      if (!typing()) draw(true); else if (isStaff()) await alarmBanner();
+    } catch (e) {}
+  }, 5000);
+}
+
+/* ============ shell ============ */
+const TABS = {
+  resident: [["home", "Home", "🏠"], ["visitors", "Visitors", "🚗"], ["household", "Household", "👪"], ["incidents", "Incidents", "📝"], ["updates", "Updates", "🔔"]],
+  guard: [["gate", "Gate", "🚧"], ["emergency", "Alerts", "🚨"], ["incidents", "Incidents", "📝"], ["logs", "Log", "📒"]],
+  admin: [["overview", "Overview", "📊"], ["households", "Homes", "🏘️"], ["emergency", "Alerts", "🚨"], ["incidents", "Incidents", "📝"], ["announce", "News", "📢"], ["logs", "Log", "📒"], ["users", "Users", "👥"], ["audit", "Audit", "🧾"]],
+};
+async function draw(soft = false) {
+  if (!S.user) return;
+  if (S.loadingTab) return; S.loadingTab = true;
+  try {
+    const m = mode(), p = S.profile;
+    let body = "";
+    if (p.status !== "active") body = `<main class="narrow"><div class="card center"><h3>${p.status === "pending" ? "Awaiting approval" : "Account " + esc(p.status)}</h3>
+      <p>${p.status === "pending" ? "An administrator must approve your household before you can use the app. You will be notified." : "Please contact the neighbourhood committee."}</p></div></main>`;
+    else body = await TAB[m][S.tab]();
+    const st = soft ? window.scrollY : 0;
+    const alarm = isStaff() ? await alarmBanner() : "";
+    document.getElementById("app").innerHTML = `<div class="shell">
+      <div class="top"><div><h2>🛡️ ${esc(S.branding.name)}</h2><small>${esc(p.full_name)} · ${esc(label(m))}${S.household ? " · Plot " + esc(S.household.property_number) : ""}</small></div>
+        <button class="link" data-act="logout">Sign out</button></div>
+      ${navigator.onLine ? "" : `<div class="banner off">OFFLINE — do not rely on cached approvals. Phone: ${phones()}</div>`}
+      ${alarm}
+      ${p.status === "active" ? `<div class="tabs">${TABS[m].map(([k, n, ic]) => `<button class="${S.tab === k ? "on" : ""}" data-act="tab" data-t="${k}"><span class="ic">${ic}</span>${n}</button>`).join("")}</div>` : ""}
+      ${body}${m === "resident" && p.status === "active" && S.tab !== "home" ? `<button class="fab-sos" data-act="sos">🚨 SOS</button>` : ""}</div>`;
+    if (soft) window.scrollTo(0, st);
+  } catch (e) { toast(e.message, "err"); }
+  finally { S.loadingTab = false; }
+}
+function phones() { return (S.branding.emergency_phone_numbers || []).map(n => `<a style="color:inherit" href="tel:${esc(String(n.number).replace(/\s/g, ""))}">${esc(n.label)} ${esc(n.number)}</a>`).join(" · "); }
+async function alarmBanner() {
+  const a = must(await sb.from("emergency_alerts").select("id, delivered_to_guardhouse_at, status").in("status", ["new", "escalated"]));
+  const un = a.filter(x => !x.delivered_to_guardhouse_at);
+  for (const x of un) sb.rpc("mark_emergency_delivered", { p_id: x.id }).then(() => {}); // confirm display → resident sees "received"
+  siren(a.length > 0);
+  return a.length ? `<div class="banner alarm">🚨 ${a.length} emergency alert${a.length > 1 ? "s" : ""} need acknowledgement</div>` : "";
+}
+
+/* ============ shared renderers ============ */
+const NEXT = { new: ["acknowledged","dispatched","responding","resolved","escalated"], acknowledged: ["dispatched","responding","resolved","escalated"], dispatched: ["responding","resolved","escalated"],
+  responding: ["resolved","escalated"], escalated: ["acknowledged","dispatched","responding","resolved"], resolved: [], reported: ["acknowledged","dispatched","responding","resolved","escalated"] };
+
+async function emergencyList() {
+  const rows = must(await sb.from("emergency_alerts").select("*, households(property_number), users:raised_by(full_name, mobile)").order("created_at", { ascending: false }).limit(30));
+  if (!rows.length) return empty("No emergency alerts");
+  return rows.map(a => `<div class="card" ${["new","escalated"].includes(a.status) ? 'style="border-color:var(--red)"' : ""}>
+    <div class="row sb"><h3>🚨 ${esc(label(a.category))} — Plot ${esc(a.households?.property_number || "?")}</h3>${pill(a.status)}</div>
+    <p>${esc(a.users?.full_name || "")} · ${esc(a.users?.mobile || "")} · ${fmt(a.created_at)}</p>
+    ${a.message ? `<p>“${esc(a.message)}”</p>` : ""}
+    ${a.latitude != null ? `<p>📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${a.latitude},${a.longitude}">Open location</a> (±${Math.round(a.location_accuracy_m || 0)} m)</p>` : `<p class="muted">No location shared</p>`}
+    <div class="row">${(NEXT[a.status] || []).map(s => `<button class="btn sm ${s === "resolved" ? "green" : s === "escalated" ? "red" : ""}" data-act="estatus" data-id="${a.id}" data-s="${s}">${label(s)}</button>`).join("")}</div></div>`).join("");
+}
+async function incidentList(staff) {
+  const rows = must(await sb.from("incidents").select("*, users:reported_by(full_name), assignee:assigned_to(full_name)").order("created_at", { ascending: false }).limit(40));
+  if (!rows.length) return empty("No incidents");
+  const ups = must(await sb.from("incident_updates").select("incident_id, note, new_status, created_at, is_internal").in("incident_id", rows.map(r => r.id)).order("created_at"));
+  return rows.map(r => {
+    const u = ups.filter(x => x.incident_id === r.id && x.note).slice(-2);
+    return `<div class="card"><div class="row sb"><h3>${esc(r.reference_no)} · ${esc(r.title)}</h3>${pill(r.status)}</div>
+    <p>${esc(label(r.category))} · ${esc(label(r.priority))} priority · ${esc(r.location_text || "")} · ${fmt(r.created_at)}${staff ? " · by " + esc(r.users?.full_name || "") : ""}</p>
+    <p style="color:var(--text)">${esc(r.description)}</p>
+    ${u.map(x => `<p>↳ ${x.is_internal ? "<b>[internal]</b> " : ""}${esc(x.note)} <span class="muted">${fmt(x.created_at)}</span></p>`).join("")}
+    ${staff ? `<div class="row" style="margin-top:6px">${(NEXT[r.status] || []).map(s => `<button class="btn sm ${s === "resolved" ? "green" : ""}" data-act="istatus" data-id="${r.id}" data-s="${s}">${label(s)}</button>`).join("")}
+      <button class="btn sm ghost" data-act="inote" data-id="${r.id}">Add note</button>
+      ${r.assigned_to ? `<span class="muted">Assigned: ${esc(r.assignee?.full_name || "")}</span>` : `<button class="btn sm ghost" data-act="assign" data-id="${r.id}">Assign to me</button>`}</div>` : ""}</div>`;
+  }).join("");
+}
+async function logTable() {
+  const rows = must(await sb.from("visitor_access_logs").select("*, households(property_number), proc:processed_by(full_name), auth:authorised_by(full_name)").order("created_at", { ascending: false }).limit(60));
+  if (!rows.length) return empty("No visitor activity yet");
+  return `<div class="scroll"><table><tr><th>Visitor</th><th>Plot</th><th>Vehicle</th><th>Arrived</th><th>Left</th><th>Authorised by</th><th>Guard</th><th>Status</th></tr>
+  ${rows.map(r => `<tr><td>${esc(r.visitor_name)}<br><span class="muted">${esc(label(r.kind))}</span></td><td>${esc(r.households?.property_number || "")}</td><td>${esc(r.vehicle_registration || "")}</td>
+  <td>${fmt(r.entered_at)}</td><td>${fmt(r.exited_at)}</td><td>${esc(r.auth?.full_name || r.approved_by_name || (r.approval_method === "invitation" ? "Invitation" : ""))}</td><td>${esc(r.proc?.full_name || "")}</td>
+  <td>${pill(r.status)}${r.denial_reason ? `<br><span class="muted">${esc(r.denial_reason)}</span>` : ""}</td></tr>`).join("")}</table></div>`;
+}
+
+/* ============ tab renderers ============ */
+const TAB = { resident: {}, guard: {}, admin: {} };
+
+TAB.resident.home = async () => {
+  const pend = must(await sb.from("visitor_access_logs").select("*").eq("status", "pending_approval").order("created_at", { ascending: false }));
+  const act = must(await sb.from("emergency_alerts").select("*").eq("raised_by", S.user.id).neq("status", "resolved").order("created_at", { ascending: false }).limit(1))[0];
+  const inv = must(await sb.from("visitor_invitations").select("id").eq("status", "active"));
+  const ann = must(await sb.from("announcements").select("*").order("published_at", { ascending: false }).limit(3));
+  const inside = must(await sb.from("visitor_access_logs").select("visitor_name").eq("status", "entered"));
+  let emer = "";
+  if (act) emer = `<div class="card" style="border-color:var(--red)"><h3>Your emergency alert ${pill(act.status)}</h3>
+    <p>${!act.delivered_to_guardhouse_at ? "⏳ Sent. <b>Waiting for the guardhouse to confirm receipt…</b> If this takes long, call: " + phones()
+      : act.status === "new" ? "✅ Received by the guardhouse — waiting for a guard to acknowledge." : "Guard response: <b>" + esc(label(act.status)) + "</b>"}</p></div>`;
+  return `<main class="narrow">
+    <div class="card"><h3>Welcome, ${esc(S.profile.full_name.split(" ")[0])}</h3><p>Household ${esc(S.household?.household_code || "")} · Plot ${esc(S.household?.property_number || "")}</p></div>
+    <div class="panic-wrap"><button class="panic-btn" data-act="sos" ${act ? "disabled" : ""}>${act ? "ALERT<br>SENT" : "PANIC<small>Emergency SOS</small>"}</button>
+    <div class="panic-hint">${act ? "Security has been notified — see status below." : "Press in an emergency. This alerts the guardhouse with your name and plot number."}</div></div>
+    ${emer}
+    <button class="btn big" data-act="tab" data-t="visitors">➕ Invite a visitor</button><div class="sep"></div>
+    ${pend.map(p => `<div class="card" style="border-color:var(--amber)"><h3>Visitor at the gate</h3><p><b>${esc(p.visitor_name)}</b> ${esc(p.vehicle_registration || "")} — ${esc(p.purpose || "")}</p>
+      <div class="row"><button class="btn green" data-act="walkin" data-id="${p.id}" data-ok="1">Approve</button><button class="btn red" data-act="walkin" data-id="${p.id}" data-ok="0">Decline</button></div></div>`).join("")}
+    <div class="grid"><div class="stat"><b>${inv.length}</b><span>Active invitations</span></div><div class="stat"><b>${inside.length}</b><span>Visitors inside your household now</span></div></div>
+    ${installHint()}
+    <div class="card"><h3>Latest announcements</h3>${ann.length ? ann.map(a => `<p><b>${a.type === "security_alert" ? "⚠️ " : ""}${esc(a.title)}</b><br>${esc(a.body)}</p>`).join("") : empty("None yet")}</div>
+    <div class="card"><h3>Emergency numbers</h3><p>${phones()}</p></div></main>`;
+};
+
+TAB.resident.visitors = async () => {
+  const inv = must(await sb.from("visitor_invitations").select("*").order("created_at", { ascending: false }).limit(30));
+  const logs = must(await sb.from("visitor_access_logs").select("*").order("created_at", { ascending: false }).limit(20));
+  return `<main><div class="two"><div>
+    <div class="card"><h3>Invite a visitor</h3><form data-form="invite">
+      <label>Visitor name</label><input name="name" required><label>Visitor phone</label><input name="phone" type="tel">
+      <label>Vehicle registration (optional)</label><input name="vehicle">
+      <div class="two"><div><label>Expected date</label><input type="date" name="date" value="${today()}" min="${today()}" required></div><div><label>Arrival time</label><input type="time" name="time" value="12:00" required></div></div>
+      <label>Purpose</label><input name="purpose" required><button class="btn full">Create invitation (QR + PIN)</button></form></div></div>
+    <div><div class="card"><h3>My invitations</h3>${inv.length ? inv.map(i => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row sb"><b>${esc(i.visitor_name)}</b>${pill(i.status)}</div>
+      <p>${esc(i.expected_date)} ${esc(i.expected_arrival.slice(0, 5))} · expires ${fmt(i.expires_at)}</p>
+      ${i.status === "active" ? `<div class="row"><button class="btn sm" data-act="showqr" data-id="${i.id}" data-n="${esc(i.visitor_name)}">Show QR / PIN</button><button class="btn sm ghost" data-act="revoke" data-id="${i.id}">Revoke</button></div>` : ""}</div>`).join("") : empty("No invitations yet")}</div>
+    <div class="card"><h3>Visitor history</h3>${logs.length ? logs.map(l => `<p><b>${esc(l.visitor_name)}</b> ${pill(l.status)} · in ${fmt(l.entered_at)} · out ${fmt(l.exited_at)}</p>`).join("") : empty("No visits yet")}</div></div></div></main>`;
+};
+
+TAB.resident.household = async () => {
+  const mem = must(await sb.from("household_members").select("*").eq("household_id", S.hid).eq("is_active", true).order("created_at"));
+  const veh = must(await sb.from("vehicles").select("*").eq("household_id", S.hid).eq("is_active", true));
+  const h = S.household;
+  return `<main><div class="card"><h3>Household ${esc(h.household_code)}</h3><p>Plot ${esc(h.property_number)} · ${esc(label(h.ownership))} · ${pill(h.status)}</p>
+    <p>Emergency contact: ${esc(h.emergency_contact_name || "")} ${esc(h.emergency_contact_phone || "")}</p></div>
+  <div class="two"><div class="card"><h3>Household members</h3>${mem.map(m => `<div class="row sb" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(m.full_name)} <span class="muted">${esc(label(m.relationship))} ${esc(m.phone || "")}</span></span>
+      ${m.relationship !== "head" ? `<button class="btn sm ghost" data-act="rmmember" data-id="${m.id}">Remove</button>` : ""}</div>`).join("")}
+    <form data-form="member"><label>Full name</label><input name="name" required><label>Relationship</label><select name="rel">${["spouse","child","tenant","domestic_worker","other"].map(r => `<option value="${r}">${label(r)}</option>`).join("")}</select>
+    <label>Phone (optional)</label><input name="phone" type="tel"><button class="btn full">Add member</button></form></div>
+  <div class="card"><h3>Registered vehicles</h3>${veh.length ? veh.map(v => `<div class="row sb" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(v.registration_number)}</b> ${esc(v.colour)} ${esc(v.make)} ${esc(v.model)}</span><button class="btn sm ghost" data-act="rmveh" data-id="${v.id}">Remove</button></div>`).join("") : empty("No vehicles")}
+    <form data-form="vehicle"><label>Registration number</label><input name="reg" required><div class="two"><div><label>Make</label><input name="make" required></div><div><label>Model</label><input name="model" required></div></div>
+    <label>Colour</label><input name="colour" required><button class="btn full">Add vehicle</button></form></div></div></main>`;
+};
+
+TAB.resident.incidents = async () => `<main><div class="two"><div class="card"><h3>Report an incident</h3><form data-form="incident">
+  <label>Title</label><input name="title" required minlength="3"><label>Category</label><select name="cat">${["house_break_in","theft","vandalism","suspicious_activity","gate_security_breach","vehicle_related","noise_disturbance","fire","medical","other"].map(c => `<option value="${c}">${label(c)}</option>`).join("")}</select>
+  <label>Description</label><textarea name="desc" required></textarea><label>Location</label><input name="loc"><label>Priority</label><select name="prio"><option>medium</option><option>low</option><option>high</option><option>critical</option></select>
+  <label>Photos (optional)</label><input type="file" name="files" accept="image/*" multiple><button class="btn full">Submit report</button></form></div>
+  <div><h3 style="margin:0 0 8px;font-size:14px">My incidents</h3>${await incidentList(false)}</div></div></main>`;
+
+TAB.resident.updates = async () => {
+  const ann = must(await sb.from("announcements").select("*").order("published_at", { ascending: false }).limit(20));
+  const reads = must(await sb.from("announcement_reads").select("announcement_id").eq("user_id", S.user.id)).map(r => r.announcement_id);
+  const nots = must(await sb.from("notifications").select("*").eq("channel", "in_app").eq("user_id", S.user.id).order("created_at", { ascending: false }).limit(25));
+  return `<main><div class="two"><div><h3 style="margin:0 0 8px;font-size:14px">Announcements</h3>${ann.length ? ann.map(a => `<div class="card"><div class="row sb"><h3>${a.type === "security_alert" ? "⚠️ " : ""}${esc(a.title)}</h3>${reads.includes(a.id) ? "" : `<button class="btn sm ghost" data-act="read" data-id="${a.id}">Mark read</button>`}</div>
+    <p style="color:var(--text)">${esc(a.body)}</p><p>${fmt(a.published_at)}</p></div>`).join("") : empty("No announcements")}</div>
+  <div><h3 style="margin:0 0 8px;font-size:14px">Notifications</h3>${nots.length ? nots.map(n => `<div class="card" style="${n.read_at ? "opacity:.6" : ""}"><div class="row sb"><h3>${esc(n.title)}</h3>${n.read_at ? "" : `<button class="btn sm ghost" data-act="nread" data-id="${n.id}">Read</button>`}</div><p>${esc(n.body || "")}</p><p>${fmt(n.created_at)}</p></div>`).join("") : empty("No notifications")}</div></div></main>`;
+};
+
+TAB.guard.gate = async () => {
+  const pend = must(await sb.from("visitor_access_logs").select("*, households(property_number)").in("status", ["pending_approval", "approved"]).eq("kind", "walk_in").order("created_at", { ascending: false }));
+  const inside = must(await sb.from("visitor_access_logs").select("*, households(property_number)").eq("status", "entered").order("entered_at", { ascending: false }));
+  const exp = must(await sb.from("visitor_invitations").select("*, households(property_number)").eq("expected_date", today()).eq("status", "active"));
+  const recent = must(await sb.from("visitor_access_logs").select("visitor_name,status,entered_at,exited_at,denial_reason").in("status", ["exited", "denied"]).order("created_at", { ascending: false }).limit(6));
+  return `<main><div class="grid"><div class="stat"><b>${exp.length}</b><span>Expected today</span></div><div class="stat"><b>${inside.length}</b><span>Inside now</span></div><div class="stat"><b>${pend.length}</b><span>Pending walk-ins</span></div></div>
+  <div class="two"><div>
+    <div class="card"><h3>Verify invitation (QR / PIN)</h3><form data-form="validate"><label>Scan or type code</label><input name="code" placeholder="6-digit PIN or QR token" required autocomplete="off">
+      <div class="row"><button class="btn" style="flex:1;margin-top:10px">Validate</button><button type="button" class="btn ghost" style="margin-top:10px" data-act="scan">📷 Scan QR</button></div></form><div id="vresult"></div></div>
+    <div class="card"><h3>Register walk-in visitor</h3><form data-form="walkin_req">
+      <label>Destination plot</label><input name="plot" required placeholder="e.g. 12"><label>Visitor name</label><input name="name" required>
+      <div class="two"><div><label>Phone</label><input name="phone" type="tel"></div><div><label>Vehicle</label><input name="vehicle"></div></div><label>Purpose</label><input name="purpose" required>
+      <button class="btn full">Request resident approval</button></form></div></div>
+  <div>
+    <div class="card"><h3>Walk-in approvals</h3>${pend.length ? pend.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row sb"><b>${esc(p.visitor_name)} → Plot ${esc(p.households?.property_number)}</b>${pill(p.status)}</div><p>${esc(p.purpose || "")}</p>
+      <div class="row">${p.status === "approved" ? `<button class="btn sm green" data-act="admit" data-id="${p.id}">Admit</button>` : `<button class="btn sm" data-act="phonedec" data-id="${p.id}" data-ok="1">Approved by phone</button><button class="btn sm ghost" data-act="phonedec" data-id="${p.id}" data-ok="0">Denied by phone</button>`}
+      <button class="btn sm red" data-act="denywalk" data-id="${p.id}">Deny entry</button></div></div>`).join("") : empty("No pending walk-ins")}</div>
+    <div class="card"><h3>Currently inside</h3>${inside.length ? inside.map(v => `<div class="row sb" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(v.visitor_name)}</b> → Plot ${esc(v.households?.property_number)} <span class="muted">${esc(v.vehicle_registration || "")} · in ${fmt(v.entered_at)}</span></span><button class="btn sm" data-act="exit" data-id="${v.id}">Record exit</button></div>`).join("") : empty("Nobody inside")}</div>
+    <div class="card"><h3>Expected today</h3>${exp.length ? exp.map(i => `<p><b>${esc(i.visitor_name)}</b> → Plot ${esc(i.households?.property_number)} · ${esc(i.expected_arrival.slice(0, 5))}</p>`).join("") : empty("None")}</div>
+    <div class="card"><h3>Recent exits / denials</h3>${recent.map(r => `<p>${esc(r.visitor_name)} ${pill(r.status)} ${esc(r.denial_reason || "")}</p>`).join("") || empty("None")}</div></div></div></main>`;
+};
+TAB.guard.emergency = async () => `<main class="narrow">${await emergencyList()}<div class="card"><h3>Emergency numbers</h3><p>${phones()}</p></div></main>`;
+TAB.guard.incidents = async () => `<main class="narrow">${await incidentList(true)}</main>`;
+TAB.guard.logs = async () => `<main>${await logTable()}</main>`;
+
+TAB.admin.overview = async () => {
+  const s = await rpc("admin_dashboard_stats");
+  const pend = must(await sb.from("households").select("*, users!primary_user_id(full_name, mobile)").eq("status", "pending"));
+  const items = [["households_total", "Households"], ["residents_active", "Active residents"], ["households_pending", "Pending registrations"], ["vehicles_total", "Vehicles"], ["visitors_today", "Visitors today"], ["visitors_inside", "Visitors inside"],
+    ["emergencies_active", "Active emergencies"], ["incidents_open", "Open incidents"], ["incidents_resolved", "Resolved (30d)"], ["announcements_published", "Announcements (30d)"], ["announcement_reads", "Announcement reads"]];
+  return `<main><div class="grid">${items.map(([k, n]) => `<div class="stat"><b>${s[k]}</b><span>${n}</span></div>`).join("")}</div>
+  <div class="card"><h3>Pending household approvals</h3>${pend.length ? pend.map(h => `<div class="row sb" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>Plot ${esc(h.property_number)}</b> · ${esc(h.users?.full_name || "")} · ${esc(h.users?.mobile || "")} · ${esc(label(h.ownership))}</span>
+    <span class="row"><button class="btn sm green" data-act="review" data-id="${h.id}" data-ok="1">Approve</button><button class="btn sm red" data-act="review" data-id="${h.id}" data-ok="0">Reject</button></span></div>`).join("") : empty("No pending registrations")}</div></main>`;
+};
+TAB.admin.households = async () => {
+  const hs = must(await sb.from("households").select("*, users!primary_user_id(full_name, mobile), household_members(count)").order("property_number"));
+  return `<main><div class="scroll"><table><tr><th>Code</th><th>Plot</th><th>Head</th><th>Members</th><th>Ownership</th><th>Status</th></tr>${hs.map(h => `<tr><td>${esc(h.household_code)}</td><td>${esc(h.property_number)}</td><td>${esc(h.users?.full_name || "")}<br><span class="muted">${esc(h.users?.mobile || "")}</span></td><td>${h.household_members?.[0]?.count ?? 0}</td><td>${esc(label(h.ownership))}</td><td>${pill(h.status)}</td></tr>`).join("")}</table></div></main>`;
+};
+TAB.admin.emergency = TAB.guard.emergency;
+TAB.admin.incidents = TAB.guard.incidents;
+TAB.admin.logs = TAB.guard.logs;
+TAB.admin.announce = async () => {
+  const a = must(await sb.from("announcements").select("*, announcement_reads(count)").order("created_at", { ascending: false }).limit(20));
+  return `<main><div class="two"><div class="card"><h3>Publish announcement</h3><form data-form="announce"><label>Title</label><input name="title" required minlength="3">
+    <label>Type</label><select name="type"><option value="announcement">Announcement</option><option value="security_alert">Security alert</option><option value="notice">Community notice</option></select>
+    <label>Message</label><textarea name="body" required></textarea><label>Schedule for (optional)</label><input type="datetime-local" name="at"><button class="btn full">Publish / schedule</button></form></div>
+  <div>${a.map(x => `<div class="card"><div class="row sb"><h3>${esc(x.title)}</h3>${pill(x.status)}</div><p>${esc(x.body)}</p><p>${esc(label(x.type))} · ${x.status === "scheduled" ? "goes out " + fmt(x.publish_at) : fmt(x.published_at)} · read by ${x.announcement_reads?.[0]?.count ?? 0}</p></div>`).join("") || empty("None")}</div></div></main>`;
+};
+TAB.admin.users = async () => {
+  const u = must(await sb.from("users").select("*, user_roles(role)").order("created_at"));
+  return `<main><div class="scroll"><table><tr><th>Name</th><th>Cellphone</th><th>Role</th><th>Status</th><th></th></tr>${u.map(x => `<tr><td>${esc(x.full_name)}</td><td>${esc(x.mobile || "")}</td><td>${x.user_roles.map(r => esc(r.role)).join(", ")}</td><td>${pill(x.status)}</td>
+    <td>${x.id === S.user.id ? "" : (x.status === "active" ? `<button class="btn sm red" data-act="ustatus" data-id="${x.id}" data-s="suspended">Suspend</button>` : `<button class="btn sm green" data-act="ustatus" data-id="${x.id}" data-s="active">Activate</button>`) + ` <button class="btn sm ghost" data-act="pwreset" data-id="${x.id}">Reset password</button>`}</td></tr>`).join("")}</table></div></main>`;
+};
+TAB.admin.audit = async () => {
+  const a = must(await sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(40));
+  return `<main><div class="scroll"><table><tr><th>When</th><th>Action</th><th>Entity</th><th>Actor</th></tr>${a.map(x => `<tr><td>${fmt(x.created_at)}</td><td>${esc(x.action)}</td><td>${esc(x.entity_type)}</td><td class="muted">${esc(x.actor_id ? x.actor_id.slice(0, 8) : "system")}</td></tr>`).join("")}</table></div></main>`;
+};
+
+/* ============ modals ============ */
+function modal(html) { closeModal(); const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="card">${html}</div>`; document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m) closeModal(); }); }
+function closeModal() { document.querySelectorAll(".modal").forEach(m => m.remove()); stopScan(); }
+let scanStream, scanTimer;
+function stopScan() { if (scanTimer) clearInterval(scanTimer); scanTimer = null; if (scanStream) scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+
+/* ============ actions ============ */
+const A = {
+  authtab: el => drawAuth(el.dataset.t),
+  logout: async () => { siren(false); await sb.auth.signOut(); },
+  tab: el => { S.tab = el.dataset.t; draw(); },
+  sos: () => { unlockAudio(); modal(`<h3>🚨 Send emergency alert?</h3><form data-form="sos"><label>What is happening?</label><select name="cat">${["break_in","suspicious_person","suspicious_vehicle","theft","medical","fire","violence","other"].map(c => `<option value="${c}">${label(c)}</option>`).join("")}</select>
+    <label>Details (optional)</label><textarea name="msg" maxlength="500"></textarea>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--text)"><input type="checkbox" name="gps" checked style="width:auto;min-height:0;margin-top:3px"> Share my GPS location with security for this emergency only</label>
+    <p class="muted">If you are in immediate danger also call: ${phones()}</p>
+    <div class="row"><button class="btn red" style="flex:1">SEND ALERT</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`); },
+  close: () => closeModal(),
+  showqr: async el => {
+    const s = must(await sb.from("invitation_secrets").select("*").eq("invitation_id", el.dataset.id).single());
+    const img = await qrImg(s.qr_token);
+    modal(`<div class="center"><h3>${esc(el.dataset.n)}</h3>${img}<p class="muted">Show this QR at the gate</p><div class="pin">${esc(s.pin)}</div><p class="muted">or give the guard this PIN · single use</p>
+      <button class="btn full" data-act="close">Close</button></div>`);
+  },
+  revoke: async el => { if (!confirm("Revoke this invitation?")) return; await rpc("revoke_invitation", { p_id: el.dataset.id }); toast("Invitation revoked", "ok"); draw(); },
+  walkin: async el => { await rpc("respond_walkin", { p_log: el.dataset.id, p_approve: el.dataset.ok === "1", p_reason: null }); toast(el.dataset.ok === "1" ? "Visitor approved" : "Visitor declined", "ok"); draw(); },
+  rmmember: async el => { if (!confirm("Remove this person from the household?")) return; must(await sb.from("household_members").update({ is_active: false }).eq("id", el.dataset.id)); draw(); },
+  rmveh: async el => { if (!confirm("Remove this vehicle?")) return; must(await sb.from("vehicles").update({ is_active: false }).eq("id", el.dataset.id)); draw(); },
+  read: async el => { must(await sb.from("announcement_reads").insert({ announcement_id: el.dataset.id, user_id: S.user.id, neighbourhood_id: S.nb })); draw(); },
+  nread: async el => { await rpc("mark_notification_read", { p_id: el.dataset.id }); draw(); },
+  /* guard */
+  estatus: async el => { await rpc("set_emergency_status", { p_id: el.dataset.id, p_status: el.dataset.s, p_note: null }); toast("Status: " + label(el.dataset.s), "ok"); draw(); },
+  istatus: async el => { const note = prompt("Note for the resident (optional)") ?? null; await rpc("update_incident_status", { p_id: el.dataset.id, p_status: el.dataset.s, p_note: note || null, p_internal: false }); draw(); },
+  inote: async el => { const note = prompt("Investigation note (internal — residents cannot see this)"); if (!note) return; await rpc("add_incident_note", { p_id: el.dataset.id, p_note: note, p_internal: true }); draw(); },
+  assign: async el => { await rpc("assign_incident", { p_id: el.dataset.id, p_guard: S.user.id }); draw(); },
+  exit: async el => { await rpc("record_exit", { p_log: el.dataset.id }); toast("Exit recorded", "ok"); draw(); },
+  admit: async el => { await rpc("record_walkin_entry", { p_log: el.dataset.id }); toast("Entry recorded", "ok"); draw(); },
+  phonedec: async el => { const who = prompt("Who did you speak to at the household?"); if (!who) return; const ok = el.dataset.ok === "1";
+    await rpc("record_phone_decision", { p_log: el.dataset.id, p_approve: ok, p_spoke_to: who, p_reason: ok ? null : "Declined by phone" }); draw(); },
+  denywalk: async el => { const r = prompt("Reason for denying entry"); if (!r) return; await rpc("deny_walkin", { p_log: el.dataset.id, p_reason: r }); toast("Entry denied", "ok"); draw(); },
+  admitinv: async el => {
+    if (!document.getElementById("idok").checked) return toast("Confirm you have checked the visitor's identity.", "err");
+    await rpc("confirm_entry", { p_invitation: el.dataset.id, p_identity_verified: true, p_client_request_id: crypto.randomUUID() }); toast("Entry recorded — resident notified", "ok"); draw(); },
+  denyinv: async el => { const r = prompt("Reason for denying entry"); if (!r) return; await rpc("deny_entry", { p_invitation: el.dataset.id, p_household: null, p_visitor_name: null, p_phone: null, p_vehicle: null, p_reason: r }); toast("Denial recorded", "ok"); draw(); },
+  scan: async () => {
+    if (!("BarcodeDetector" in window)) return toast("Camera QR scanning isn't supported in this browser. Type the PIN or paste the code.", "err");
+    try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { return toast("Camera permission denied", "err"); }
+    modal(`<h3>Scan visitor QR</h3><video id="cam" playsinline autoplay muted style="width:100%;border-radius:10px"></video><button class="btn ghost full" data-act="close">Cancel</button>`);
+    const v = document.getElementById("cam"); v.srcObject = scanStream; const det = new BarcodeDetector({ formats: ["qr_code"] });
+    scanTimer = setInterval(async () => { try { const r = await det.detect(v); if (r[0]) { const code = r[0].rawValue; closeModal(); document.querySelector('[name="code"]').value = code; await forms.validate(new FormData(document.querySelector('form[data-form="validate"]'))); } } catch (e) {} }, 400);
+  },
+  /* admin */
+  review: async el => { const ok = el.dataset.ok === "1"; const reason = ok ? null : prompt("Reason for rejection (optional)"); await rpc("admin_review_household", { p_household: el.dataset.id, p_approve: ok, p_reason: reason }); toast(ok ? "Household approved" : "Household rejected", "ok"); draw(); },
+  pwreset: async el => { const p = prompt("New temporary password for this user (min 8 characters)"); if (!p) return; await rpc("admin_reset_password", { p_user: el.dataset.id, p_password: p }); toast("Password reset — share it with the resident securely", "ok"); },
+  ustatus: async el => { if (!confirm(`Set this account to ${el.dataset.s}?`)) return; await rpc("admin_set_user_status", { p_user: el.dataset.id, p_status: el.dataset.s }); draw(); },
+};
+
+/* ============ forms ============ */
+const forms = {
+  login: async fd => {
+    const email = authId(fd.get("phone")); const { data: d, error } = await sb.auth.signInWithPassword({ email, password: fd.get("password") });
+    if (error) throw new Error(/invalid login/i.test(error.message) ? "Incorrect cellphone number or password" : error.message);
+    unlockAudio(); await enter(d.user);
+  },
+  register: async fd => {
+    const email = authId(fd.get("mobile"));
+    const r = await sb.rpc("register_resident", { p_slug: SLUG, p_phone: fd.get("mobile"), p_password: fd.get("password"), p_full_name: fd.get("full_name"), p_property: fd.get("property"),
+      p_ownership: fd.get("ownership"), p_ec_name: fd.get("ec_name"), p_ec_phone: fd.get("ec_phone") });
+    if (r.error) { const m = r.error.message; throw new Error(m.includes("property_already_registered") ? "This property is already registered. Ask your household head to add you as a member."
+      : m.includes("phone_already_registered") ? "This cellphone number is already registered — sign in instead." : m.includes("password_too_short") ? "Password must be at least 8 characters."
+      : m.includes("invalid_") ? "Please check the cellphone numbers you entered." : m.includes("too_many") ? "Too many registrations right now. Try again later." : m); }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: fd.get("password") }); if (error) throw new Error(error.message);
+    toast("Registered. Waiting for administrator approval.", "ok"); unlockAudio(); await enter(data.user);
+  },
+  sos: async fd => {
+    const gps = fd.get("gps") === "on"; let lat = null, lng = null, acc = null;
+    if (gps && navigator.geolocation) await new Promise(r => navigator.geolocation.getCurrentPosition(p => { lat = p.coords.latitude; lng = p.coords.longitude; acc = p.coords.accuracy; r(); }, () => r(), { timeout: 7000, enableHighAccuracy: true }));
+    closeModal();
+    try { await rpc("raise_emergency", { p_category: fd.get("cat"), p_lat: lat, p_lng: lng, p_accuracy: acc, p_location_consent: gps && lat != null, p_message: fd.get("msg") || null, p_client_request_id: crypto.randomUUID() });
+      toast("Alert sent. Waiting for guardhouse confirmation…", "ok"); draw(); }
+    catch (e) { toast("Could NOT send the alert (" + e.message + "). Call the guardhouse now!", "err"); modal(`<h3>⚠️ Alert not sent</h3><p>Your alert was <b>not</b> delivered. Call now:</p><p>${phones()}</p><button class="btn full" data-act="close">Close</button>`); }
+  },
+  invite: async fd => {
+    const r = (await rpc("create_invitation", { p_visitor_name: fd.get("name"), p_visitor_phone: fd.get("phone") || null, p_vehicle: fd.get("vehicle") || null, p_expected_date: fd.get("date"), p_expected_arrival: fd.get("time"), p_purpose: fd.get("purpose") }))[0];
+    const img = await qrImg(r.qr_token);
+    modal(`<div class="center"><h3>Invitation ready</h3><p>${esc(fd.get("name"))}</p>${img}<div class="pin">${esc(r.pin)}</div>
+      <p class="muted">Valid until ${fmt(r.expires_at)} · single use. Share the QR image or PIN with your visitor.</p>
+      <button class="btn full" data-act="close">Done</button></div>`); draw();
+  },
+  member: async fd => { must(await sb.from("household_members").insert({ neighbourhood_id: S.nb, household_id: S.hid, full_name: fd.get("name"), relationship: fd.get("rel"), phone: fd.get("phone") || null, added_by: S.user.id })); toast("Member added", "ok"); draw(); },
+  vehicle: async fd => { must(await sb.from("vehicles").insert({ neighbourhood_id: S.nb, household_id: S.hid, registration_number: fd.get("reg"), make: fd.get("make"), model: fd.get("model"), colour: fd.get("colour") })); toast("Vehicle added", "ok"); draw(); },
+  incident: async fd => {
+    const id = await rpc("report_incident", { p_title: fd.get("title"), p_category: fd.get("cat"), p_description: fd.get("desc"), p_location: fd.get("loc") || null, p_property: S.household?.property_number || null, p_occurred_at: new Date().toISOString(), p_priority: fd.get("prio"), p_client_request_id: crypto.randomUUID() });
+    for (const f of fd.getAll("files")) { if (!f || !f.size) continue; const ext = (f.name.split(".").pop() || "jpg").toLowerCase(); const path = `${S.nb}/${id}/${crypto.randomUUID()}.${ext}`;
+      must(await sb.storage.from("incident-evidence").upload(path, f, { contentType: f.type }));
+      must(await sb.from("incident_attachments").insert({ neighbourhood_id: S.nb, incident_id: id, uploaded_by: S.user.id, storage_path: path, file_name: f.name, mime_type: f.type, size_bytes: f.size })); }
+    toast("Incident reported", "ok"); draw();
+  },
+  validate: async fd => {
+    const rows = await rpc("validate_invitation", { p_code: fd.get("code") }); const v = rows[0]; const box = document.getElementById("vresult");
+    if (v.result === "not_found") { box.innerHTML = `<div class="card" style="border-color:var(--red);margin-top:10px"><h3>❌ Code not recognised</h3></div>`; return; }
+    const ok = v.result === "valid";
+    box.innerHTML = `<div class="card" style="margin-top:10px;border-color:${ok ? "var(--green)" : "var(--red)"}"><div class="row sb"><h3>${ok ? "✅ Valid invitation" : "❌ " + label(v.result)}</h3>${pill(v.result)}</div>
+      <p><b>${esc(v.visitor_name)}</b> ${esc(v.visitor_phone || "")} ${esc(v.vehicle_registration || "")}</p><p>Visiting <b>${esc(v.host_name)}</b>, Plot ${esc(v.property_number)} · ${esc(v.purpose)}</p>
+      <p>Expected ${esc(v.expected_date)} ${esc(v.expected_arrival.slice(0, 5))} · expires ${fmt(v.expires_at)}</p>
+      ${ok ? `<label style="display:flex;gap:8px;color:var(--text);font-weight:400"><input id="idok" type="checkbox" style="width:auto;min-height:0"> I have verified the visitor's identity</label>
+        <div class="row"><button class="btn green" data-act="admitinv" data-id="${v.inv_id}">Confirm entry</button><button class="btn red" data-act="denyinv" data-id="${v.inv_id}">Deny</button></div>`
+        : `<button class="btn red sm" data-act="denyinv" data-id="${v.inv_id}">Record denied entry</button>`}</div>`;
+  },
+  walkin_req: async fd => {
+    const hs = must(await sb.from("households").select("id, property_number").eq("status", "active").ilike("property_number", fd.get("plot").trim()));
+    if (!hs.length) throw new Error("No active household on that plot");
+    await rpc("request_walkin_approval", { p_household: hs[0].id, p_visitor_name: fd.get("name"), p_phone: fd.get("phone") || null, p_vehicle: fd.get("vehicle") || null, p_purpose: fd.get("purpose"), p_client_request_id: crypto.randomUUID() });
+    toast("Approval request sent to the household", "ok"); draw();
+  },
+  announce: async fd => {
+    const at = fd.get("at"); const row = { neighbourhood_id: S.nb, author_id: S.user.id, title: fd.get("title"), body: fd.get("body"), type: fd.get("type"), audience: "all", status: at ? "scheduled" : "published" };
+    if (at) row.publish_at = new Date(at).toISOString();
+    must(await sb.from("announcements").insert(row)); toast(at ? "Announcement scheduled" : "Announcement published to all residents", "ok"); draw();
+  },
+};
+
+/* ============ event delegation ============ */
+document.addEventListener("click", async e => { const el = e.target.closest("[data-act]"); if (!el) return; if (el.tagName === "A") e.preventDefault();
+  try { await A[el.dataset.act](el, e); } catch (err) { toast(err.message, "err"); } });
+document.addEventListener("submit", async e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); const btn = f.querySelector("button:not([type=button])"); if (btn) btn.disabled = true;
+  try { await forms[f.dataset.form](new FormData(f), f); } catch (err) { toast(err.message, "err"); } finally { if (btn) btn.disabled = false; } });
+
+document.addEventListener("click", unlockAudio, { once: true });
+boot();
+</script>
+</body>
+</html>
