@@ -442,7 +442,7 @@ TAB.admin.announce = async () => {
 };
 TAB.admin.users = async () => {
   const u = must(await sb.from("users").select("*, user_roles(role)").order("created_at"));
-  return `<main><div class="scroll"><table><tr><th>Name</th><th>Cellphone</th><th>Role</th><th>Status</th><th></th></tr>${u.map(x => `<tr><td>${esc(x.full_name)}</td><td>${esc(x.mobile || "")}</td><td>${x.user_roles.map(r => esc(r.role)).join(", ")}</td><td>${pill(x.status)}</td>
+  return `<main><div class="card"><h3>Add security guard or administrator</h3><form data-form="staff"><div class="two"><div><label>Full name</label><input name="name" required minlength="2"></div><div><label>Cellphone number (their login)</label><input name="phone" type="tel" inputmode="tel" required></div></div><div class="two"><div><label>Role</label><select name="role"><option value="guard">Security guard</option><option value="admin">Administrator</option></select></div><div><label>Temporary password (min 8)</label><input name="password" type="text" minlength="8" required autocomplete="off"></div></div><button class="btn full">Create account</button><p class="muted" style="margin-top:8px">Share the temporary password privately. Use “Reset password” below to change it later.</p></form></div><div class="scroll"><table><tr><th>Name</th><th>Cellphone</th><th>Role</th><th>Status</th><th></th></tr>${u.map(x => `<tr><td>${esc(x.full_name)}</td><td>${esc(x.mobile || "")}</td><td>${x.user_roles.map(r => esc(r.role)).join(", ")}</td><td>${pill(x.status)}</td>
     <td>${x.id === S.user.id ? "" : (x.status === "active" ? `<button class="btn sm red" data-act="ustatus" data-id="${x.id}" data-s="suspended">Suspend</button>` : `<button class="btn sm green" data-act="ustatus" data-id="${x.id}" data-s="active">Activate</button>`) + ` <button class="btn sm ghost" data-act="pwreset" data-id="${x.id}">Reset password</button>`}</td></tr>`).join("")}</table></div></main>`;
 };
 TAB.admin.audit = async () => {
@@ -563,6 +563,11 @@ const forms = {
     if (!hs.length) throw new Error("No active household on that plot");
     await rpc("request_walkin_approval", { p_household: hs[0].id, p_visitor_name: fd.get("name"), p_phone: fd.get("phone") || null, p_vehicle: fd.get("vehicle") || null, p_purpose: fd.get("purpose"), p_client_request_id: crypto.randomUUID() });
     toast("Approval request sent to the household", "ok"); draw();
+  },
+  staff: async (fd, f) => {
+    const r = await sb.rpc("admin_create_staff", { p_phone: fd.get("phone"), p_password: fd.get("password"), p_full_name: fd.get("name"), p_role: fd.get("role") });
+    if (r.error) { const m = r.error.message; throw new Error(m.includes("phone_already_registered") ? "That cellphone number already has an account." : m.includes("invalid_phone") ? "Enter a valid cellphone number." : m.includes("password_too_short") ? "Password must be at least 8 characters." : m); }
+    toast(fd.get("name") + " added as " + (fd.get("role") === "guard" ? "security guard" : "administrator"), "ok"); draw();
   },
   announce: async fd => {
     const at = fd.get("at"); const row = { neighbourhood_id: S.nb, author_id: S.user.id, title: fd.get("title"), body: fd.get("body"), type: fd.get("type"), audience: "all", status: at ? "scheduled" : "published" };
